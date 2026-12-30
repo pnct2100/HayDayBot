@@ -1,148 +1,161 @@
-# 🌾 Hay Day Bot — Android APK
+# Hay Day Bot — ứng dụng Android
 
-A **no-root** Hay Day automation bot for Android using:
-- **AccessibilityService** → inject taps & swipes
-- **MediaProjection** → live screen capture  
-- **OpenCV** → template matching to find game elements
+Bot tự động hóa Hay Day trên Android, không cần root. Ứng dụng dùng:
 
----
+- **AccessibilityService** để thực hiện thao tác chạm và vuốt
+- **MediaProjection** để chụp màn hình
+- **OpenCV** để nhận diện thành phần trò chơi bằng ảnh mẫu
 
-## 📱 Features
+## Tính năng
 
-| Task | What it does |
-|------|-------------|
-| 🌽 Crops | Harvest ready plots, re-plant with priority crop list |
-| 🐄 Animals | Collect products, feed hungry animals |
-| 🏭 Factory | Collect finished goods, auto-requeue production |
-| 📦 Orders | Fill truck deliveries, restock roadside shop |
-| 🛡️ Anti-ban | Random delays, tap jitter, periodic idle scrolling |
+| Tác vụ | Mô tả |
+|---|---|
+| 🌽 Cây trồng | Thu hoạch ô đất chín và gieo trồng theo thứ tự ưu tiên |
+| 🐄 Vật nuôi | Thu sản phẩm và cho vật nuôi ăn |
+| 🏭 Nhà máy | Thu sản phẩm hoàn thành và tự xếp hàng sản xuất |
+| 📦 Đơn hàng | Xử lý đơn xe tải và bổ sung hàng cho cửa hàng ven đường |
+| 🚢 Thuyền | Thu thưởng Boat Voyage Track, chọn điểm đến và phần thưởng theo cấu hình |
+| 🎣 Câu cá | Thu cá Angus, trai/ngọc trai và nhận thưởng Fishing Skill/Fishing Book |
+| 🤝 Farm Together | Chọn chế độ, đóng góp theo danh sách ưu tiên và giới hạn hằng ngày |
+| 🚚 Truck Track | Tự nhận các mốc thưởng đã mở khóa |
+| ⏱️ Nhịp thao tác | Có độ trễ ngẫu nhiên giữa các thao tác và thời gian nghỉ định kỳ |
 
----
+Các tác vụ Boat, Fishing và Farm Together được tắt mặc định. Bật chúng trong ứng dụng sau khi chuẩn bị ảnh mẫu tương ứng. Fishing tự thu cá do Angus đánh bắt và trai; bot không tự dùng Special Lures.
 
-## 🛠️ Build Instructions
+## Yêu cầu để build
 
-### Requirements
-- **Android Studio Hedgehog or newer** (free at developer.android.com)
-- **JDK 17** (bundled with Android Studio)
+- Android Studio Hedgehog trở lên
+- JDK 17
 - Android SDK 34
 
-### Steps
-1. Open Android Studio
-2. **File → Open** → select the `HayDayBot/` folder
-3. Wait for Gradle sync to complete (~2 min first time)
-4. **Build → Build Bundle(s)/APK(s) → Build APK(s)**
-5. APK appears at: `app/build/outputs/apk/debug/app-debug.apk`
-6. Transfer to your phone and install
+## Build APK
 
-> Enable **"Install from unknown sources"** in Android Settings → Security
+Mở thư mục dự án bằng Android Studio, chờ Gradle đồng bộ, sau đó chọn **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
 
----
+Hoặc dùng Gradle Wrapper nếu dự án có sẵn:
 
-## 📲 First-Time Setup on Phone
-
-### Step 1 — Grant Permissions
-Open the app. Three orange buttons will appear:
-
-| Button | Where to go |
-|--------|-------------|
-| Accessibility | Settings → Accessibility → Hay Day Bot → ON |
-| Overlay | Settings → Apps → Hay Day Bot → Display over other apps → ON |
-| Screenshot | Tap button → Allow in the popup |
-
-All three turn **green** when granted.
-
-### Step 2 — Add Templates
-The bot recognises game elements by comparing small screenshot crops.
-You must capture these from YOUR device (pixel coordinates vary by screen size).
-
-**Using the Python bot's capture tool:**
 ```bash
-# Install the companion Python bot first (see haydaybot.zip)
-python main.py --capture          # saves logs/capture.png
+./gradlew assembleDebug
+```
+
+APK debug được tạo tại `app/build/outputs/apk/debug/app-debug.apk`. Có thể cài APK lên thiết bị Android để thử nghiệm.
+
+## Thiết lập lần đầu trên điện thoại
+
+### 1. Cấp quyền
+
+Mở ứng dụng và cấp các quyền sau:
+
+| Quyền | Cách cấp |
+|---|---|
+| Trợ năng | Cài đặt → Trợ năng → Hay Day Bot → Bật |
+| Chụp màn hình | Nhấn nút trong ứng dụng và chấp thuận hộp thoại |
+
+### 2. Thêm ảnh mẫu
+
+Bot nhận diện thành phần trò chơi bằng cách so sánh ảnh chụp màn hình với các ảnh mẫu. Ảnh mẫu cần được chụp từ thiết bị của bạn vì vị trí và kích thước giao diện có thể khác nhau.
+
+Nếu có bộ công cụ Python đi kèm:
+
+```bash
+python main.py --capture
 python main.py --crop crops harvest_ready 120 340 48 48
 ```
 
-Then copy the `templates/` folder to your phone:
+Sao chép thư mục `templates/` vào:
+
+```text
+/sdcard/Android/data/com.haydaybot/files/templates/
 ```
-Phone storage: /sdcard/Android/data/com.haydaybot/files/templates/
-```
-The app reads templates from this folder at runtime.
 
-**Minimum required templates:**
+Ứng dụng ưu tiên ảnh mẫu trong thư mục riêng trên điện thoại (`/sdcard/Android/data/com.haydaybot/files/templates/`), sau đó mới dùng ảnh đóng gói tại `assets/templates/<nhóm>/<tên>.png`. Bạn có thể thay hoặc bổ sung ảnh mẫu trên thiết bị mà không cần build lại APK.
 
-| Folder | File | What to crop |
-|--------|------|-------------|
-| crops | harvest_ready.png | Golden glow on ready plot |
-| crops | plot_empty.png | Bare tilled soil |
-| crops | seed_wheat.png | Wheat seed icon |
-| crops | harvest_btn.png | Green harvest button |
-| animals | feed_bubble.png | Speech bubble above hungry animal |
-| animals | collect_ready.png | Glowing product above animal |
-| animals | feed_btn.png | Blue feed button |
-| factory | bakery_done.png | Finished bakery indicator |
-| factory | bakery_make.png | Ready-to-produce bakery icon |
-| factory | bread.png | Bread product icon |
-| orders | order_board.png | Brown order board |
-| orders | order_slot.png | Single order card |
-| orders | order_fill_btn.png | Green deliver button |
+Các ảnh mẫu tối thiểu:
 
-### Step 3 — Run the Bot
-1. Open Hay Day
-2. Switch back to Hay Day Bot app
-3. Select which tasks to enable (toggle switches)
-4. Tap **▶ Start Bot**
-5. Switch back to Hay Day — the bot runs in background
+| Thư mục | Tên tệp | Thành phần cần chụp |
+|---|---|---|
+| `crops` | `harvest_ready.png` | Ô đất sẵn sàng thu hoạch |
+| `crops` | `plot_empty.png` | Ô đất trống đã cày |
+| `crops` | `seed_wheat.png` | Biểu tượng hạt giống lúa mì |
+| `crops` | `harvest_btn.png` | Nút thu hoạch |
+| `animals` | `feed_bubble.png` | Bong bóng báo vật nuôi đói |
+| `animals` | `collect_ready.png` | Sản phẩm sẵn sàng thu |
+| `animals` | `feed_btn.png` | Nút cho ăn |
+| `factory` | `bakery_done.png` | Dấu hiệu lò bánh hoàn thành |
+| `factory` | `bakery_make.png` | Biểu tượng chọn sản xuất |
+| `factory` | `bread.png` | Biểu tượng bánh mì |
+| `orders` | `order_board.png` | Bảng đơn hàng |
+| `orders` | `order_slot.png` | Một thẻ đơn hàng |
+| `orders` | `order_fill_btn.png` | Nút giao hàng |
+| `orders` | `truck_track_entry.png`, `truck_track_reward_ready.png` | Mở Truck Track và nhận mốc thưởng |
+| `boat` | `boat_entry.png`, `destination_easy.png` | Nút vào bến và điểm đến ưu tiên |
+| `boat` | `reward_voucher.png`, `confirm_destination.png`, `send_boat.png` | Phần thưởng và nút gửi thuyền |
+| `fishing` | `angus_catch_ready.png`, `mussel_ready.png`, `pearls_ready.png` | Cá do Angus đánh bắt, trai và ngọc trai |
+| `fishing` | `skill_reward_ready.png`, `fishing_book_reward_ready.png` | Thưởng Fishing Skill/Fishing Book |
+| `farm_together` | `event_entry.png`, `request_wheat.png`, `item_wheat.png` | Sự kiện và ví dụ yêu cầu/sản phẩm |
+| `farm_together` | `donate_confirm.png`, `donation_complete.png` | Xác nhận và xác minh đóng góp |
 
-A persistent notification appears. Tap **Stop** to end the session.
+Boat cần thêm ảnh cho các mức `destination_normal.png`, `destination_hard.png` và phần thưởng muốn chọn (`reward_choice_crate.png`, `reward_puzzle_piece.png`). Farm Together cần cặp `request_<sản_phẩm>.png` và `item_<sản_phẩm>.png` cho từng sản phẩm ưu tiên, cùng `mode_solo.png`/`mode_team.png` nếu màn hình yêu cầu chọn chế độ. Đặt chúng vào đúng thư mục con dưới `templates/`.
 
----
+### 3. Chạy bot
 
-## 📁 Project Structure
+1. Mở Hay Day.
+2. Quay lại Hay Day Bot.
+3. Chọn các tác vụ muốn bật.
+4. Nhấn **Bắt đầu bot** rồi quay lại trò chơi.
 
-```
+Thông báo thường trực cho phép dừng bot. Android có thể dừng dịch vụ nền tùy theo phiên bản hệ điều hành và cài đặt pin của thiết bị.
+
+## Cấu trúc dự án
+
+```text
 HayDayBot/
 ├── app/src/main/
 │   ├── AndroidManifest.xml
 │   ├── java/com/haydaybot/
-│   │   ├── ui/
-│   │   │   └── MainActivity.kt        ← Permission + Start/Stop UI
+│   │   ├── ui/MainActivity.kt
 │   │   ├── service/
-│   │   │   ├── BotAccessibilityService.kt  ← Core scheduler
-│   │   │   ├── BotForegroundService.kt     ← Keeps app alive
-│   │   │   ├── ScreenshotService.kt        ← MediaProjection capture
-│   │   │   ├── InputController.kt          ← Gesture injection
-│   │   │   └── VisionEngine.kt             ← OpenCV matching
+│   │   │   ├── BotAccessibilityService.kt
+│   │   │   ├── BotForegroundService.kt
+│   │   │   ├── ScreenshotService.kt
+│   │   │   ├── InputController.kt
+│   │   │   └── VisionEngine.kt
 │   │   ├── tasks/
 │   │   │   ├── BaseTask.kt
 │   │   │   ├── CropTask.kt
 │   │   │   ├── AnimalTask.kt
 │   │   │   ├── FactoryTask.kt
-│   │   │   └── OrdersTask.kt
+│   │   │   ├── OrdersTask.kt
+│   │   │   ├── BoatTask.kt
+│   │   │   ├── FishingTask.kt
+│   │   │   └── FarmTogetherTask.kt
 │   │   └── utils/
-│   │       ├── BotConfig.kt           ← All settings
-│   │       ├── BotLogger.kt           ← Live log flow
-│   │       └── BotStats.kt            ← Live counters
+│   │       ├── BotConfig.kt
+│   │       ├── BotLogger.kt
+│   │       └── BotStats.kt
 │   └── res/
-│       ├── layout/activity_main.xml
-│       ├── xml/accessibility_service_config.xml
+│       ├── layout/
+│       ├── xml/
 │       └── values/
 ├── build.gradle
 └── settings.gradle
 ```
 
----
+## Tùy chỉnh
 
-## ⚙️ Customising Settings
-
-Edit `BotConfig.kt` before building to change defaults:
+Các giá trị mặc định nằm trong `BotConfig.kt`, ví dụ:
 
 ```kotlin
-val cropList = listOf("wheat", "corn", "soybean")  // crop priority
-val actionDelayMinMs = 400L   // min ms between taps
-val cropCycleMs = 300_000L    // check crops every 5 min
+val cropList = listOf("wheat", "corn", "soybean")
+val actionDelayMinMs = 400L
+val cropCycleMs = 300_000L
+val boatDestination = "easy" // easy, normal, hard
+val boatRewardPriority = listOf("voucher", "choice_crate", "puzzle_piece")
+val farmTogetherMode = "solo" // solo hoặc team; vào team sẽ khóa đội đến hết sự kiện
+val farmTogetherProductPriority = listOf("wheat", "corn", "bread", "cream")
+val farmTogetherDailyLimit = 5
 ```
 
----
+Đóng góp Farm Together có giới hạn theo ngày và chỉ được tính sau khi ảnh `donation_complete.png` xác nhận thành công. Nếu không có ảnh mẫu phù hợp, tác vụ sẽ dừng thay vì đoán vị trí nút.
 
-> ⚠️ **Disclaimer**: Using bots violates Supercell's Terms of Service.
-> Use at your own risk on a secondary/test account.
+> **Cảnh báo:** Việc sử dụng bot có thể vi phạm Điều khoản dịch vụ của Supercell và dẫn đến hạn chế hoặc mất tài khoản. Bạn tự chịu rủi ro khi sử dụng.

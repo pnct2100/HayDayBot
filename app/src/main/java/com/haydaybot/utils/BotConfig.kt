@@ -1,8 +1,7 @@
 package com.haydaybot.utils
 
 /**
- * Central configuration — mirrors config.yaml from the Python bot.
- * In the APK, settings are stored in SharedPreferences.
+ * Default bot settings. Task enablement is currently controlled by the main screen toggles.
  */
 data class BotConfig(
     // Task toggles
@@ -10,6 +9,9 @@ data class BotConfig(
     val animalsEnabled: Boolean = true,
     val factoryEnabled: Boolean = true,
     val ordersEnabled: Boolean = true,
+    val boatEnabled: Boolean = false,
+    val fishingEnabled: Boolean = false,
+    val farmTogetherEnabled: Boolean = false,
 
     // Crop list priority (template names)
     val cropList: List<String> = listOf("wheat", "corn", "soybean", "sugarcane"),
@@ -25,6 +27,13 @@ data class BotConfig(
     val truckOrders: Boolean = true,
     val roadsideShop: Boolean = true,
     val sellThresholdPct: Int = 60,
+
+    // December 2026 game updates
+    val boatDestination: String = "easy",
+    val boatRewardPriority: List<String> = listOf("voucher", "choice_crate", "puzzle_piece"),
+    val farmTogetherMode: String = "solo",
+    val farmTogetherProductPriority: List<String> = listOf("wheat", "corn", "bread", "cream"),
+    val farmTogetherDailyLimit: Int = 5,
 
     // Timing (ms)
     val actionDelayMinMs: Long = 400,

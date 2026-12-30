@@ -30,6 +30,7 @@ class BotForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             BotAccessibilityService.instance?.stopBot()
+            stopService(Intent(this, ScreenshotService::class.java))
             stopSelf()
             return START_NOT_STICKY
         }
@@ -40,6 +41,7 @@ class BotForegroundService : Service() {
 
     override fun onDestroy() {
         BotAccessibilityService.instance?.stopBot()
+        stopService(Intent(this, ScreenshotService::class.java))
         super.onDestroy()
     }
 
@@ -62,11 +64,11 @@ class BotForegroundService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("🌾 Hay Day Bot Running")
-            .setContentText("Farming in the background…")
+            .setContentTitle(getString(com.haydaybot.R.string.notification_bot_running))
+            .setContentText(getString(com.haydaybot.R.string.notification_farming))
             .setSmallIcon(android.R.drawable.ic_menu_crop)
             .setContentIntent(openIntent)
-            .addAction(android.R.drawable.ic_delete, "Stop", stopIntent)
+            .addAction(android.R.drawable.ic_delete, getString(com.haydaybot.R.string.notification_stop), stopIntent)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
@@ -74,8 +76,8 @@ class BotForegroundService : Service() {
 
     private fun createChannel() {
         val channel = NotificationChannel(
-            CHANNEL_ID, "Bot Status", NotificationManager.IMPORTANCE_LOW
-        ).apply { description = "Shows bot running status" }
+            CHANNEL_ID, getString(com.haydaybot.R.string.notification_channel_bot), NotificationManager.IMPORTANCE_LOW
+        ).apply { description = getString(com.haydaybot.R.string.notification_farming) }
         (getSystemService(NOTIFICATION_SERVICE) as NotificationManager)
             .createNotificationChannel(channel)
     }
