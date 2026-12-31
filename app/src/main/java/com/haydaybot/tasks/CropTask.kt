@@ -30,22 +30,26 @@ class CropTask(
 
     private suspend fun harvestAll() {
         var harvested = 0
-        repeat(30) {
-            val bmp = screen() ?: return
+        var emptyFrames = 0
+        var attempts = 0
+        while (attempts < 30) {
+            attempts++
+            val bmp = screen() ?: break
             if (vision.find(bmp, "crops", "inventory_full") != null) {
                 warn("Kho nông sản đầy — bỏ qua thu hoạch.")
-                return
+                break
             }
-            val match = vision.find(bmp, "crops", "harvest_ready") ?: return
+            val match = vision.find(bmp, "crops", "harvest_ready")
+            if (match == null) {
+                if (harvested == 0 || emptyFrames >= 2) break
+                emptyFrames++
+                delay(700)
+                continue
+            }
+            emptyFrames = 0
             tapMatch(match)
+            harvested++
             delay(500)
-            // Confirm harvest button if present
-            screen()?.let { s ->
-                vision.find(s, "crops", "harvest_btn")?.let {
-                    tapMatch(it)
-                    harvested++
-                }
-            }
         }
         BotStats.addHarvest(harvested)
         log("Đã thu hoạch $harvested ô đất.")

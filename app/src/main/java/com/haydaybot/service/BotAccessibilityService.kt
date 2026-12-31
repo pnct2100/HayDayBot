@@ -155,4 +155,8 @@ class BotAccessibilityService : AccessibilityService() {
     // ── Screenshot helper ─────────────────────────────────────────────────────
 
     fun getScreen() = ScreenshotService.getFrame()
+
+    fun invalidateTemplateCache(category: String, name: String) {
+        if (::vision.isInitialized) vision.invalidateTemplate(category, name)
+    }
 }

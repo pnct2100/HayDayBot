@@ -91,10 +91,11 @@ class VisionEngine(private val context: Context) {
         templateCache[key]?.let { return it }
 
         return try {
-            val file = context.getExternalFilesDir(null)?.let {
-                File(it, "templates/$category/$name.png")
-            }
-            val bytes = if (file != null && file.isFile) {
+            val file = File(
+                context.getExternalFilesDir(null) ?: context.filesDir,
+                "templates/$category/$name.png"
+            )
+            val bytes = if (file.isFile) {
                 file.inputStream().use { it.readBytes() }
             } else {
                 context.assets.open("templates/$category/$name.png").use { it.readBytes() }
@@ -209,6 +210,11 @@ class VisionEngine(private val context: Context) {
         cachedBitmap = null
         templateCache.values.forEach(Mat::release)
         templateCache.clear()
+    }
+
+    @Synchronized
+    fun invalidateTemplate(category: String, name: String) {
+        templateCache.remove("$category/$name")?.release()
     }
 
     private fun screenMat(bitmap: Bitmap): Mat {
