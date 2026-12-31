@@ -6,6 +6,7 @@ import android.graphics.PointF
 import android.graphics.Rect
 import java.io.File
 import java.io.IOException
+import org.opencv.android.OpenCVLoader
 import org.opencv.android.Utils
 import org.opencv.core.*
 import org.opencv.imgcodecs.Imgcodecs
@@ -17,6 +18,16 @@ import org.opencv.imgproc.Imgproc
  * Templates are read from app-specific external storage, then assets as fallback.
  */
 class VisionEngine(private val context: Context) {
+
+    private var nativeInitialized = false
+
+    init {
+        nativeInitialized = try {
+            OpenCVLoader.initDebug()
+        } catch (e: Throwable) {
+            false
+        }
+    }
 
     data class MatchResult(
         val name: String,
@@ -38,6 +49,7 @@ class VisionEngine(private val context: Context) {
 
     @Synchronized
     fun find(screen: Bitmap, category: String, name: String): MatchResult? {
+        if (!nativeInitialized) return null
         val tplMat = loadTemplate(category, name) ?: return null
         val screenMat = screenMat(screen)
         if (tplMat.cols() > screenMat.cols() || tplMat.rows() > screenMat.rows()) return null
@@ -46,6 +58,7 @@ class VisionEngine(private val context: Context) {
 
     @Synchronized
     fun findAll(screen: Bitmap, category: String, name: String): List<MatchResult> {
+        if (!nativeInitialized) return emptyList()
         val tplMat = loadTemplate(category, name) ?: return emptyList()
         val screenMat = screenMat(screen)
         if (tplMat.cols() > screenMat.cols() || tplMat.rows() > screenMat.rows()) return emptyList()
