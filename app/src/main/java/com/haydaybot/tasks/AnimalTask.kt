@@ -61,7 +61,8 @@ class AnimalTask(
                 }
             }
             if (btn != null) {
-                tapMatch(btn)
+                val button = btn
+                tapMatch(button)
                 fed++
             }
             delay(300)

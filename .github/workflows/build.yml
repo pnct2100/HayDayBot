@@ -18,13 +18,13 @@ jobs:
 
       - uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
 
       - name: Generate Gradle Wrapper
         run: |
-          wget -q https://services.gradle.org/distributions/gradle-8.4-bin.zip
-          unzip -q gradle-8.4-bin.zip
-          ./gradle-8.4/bin/gradle wrapper
+          wget -q https://services.gradle.org/distributions/gradle-8.13.3-bin.zip
+          unzip -q gradle-8.13.3-bin.zip
+          ./gradle-8.13.3/bin/gradle wrapper
           chmod +x gradlew
 
       - name: Build Debug APK
