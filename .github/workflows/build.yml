@@ -22,9 +22,10 @@ jobs:
 
       - name: Generate Gradle Wrapper
         run: |
-          wget -q https://services.gradle.org/distributions/gradle-8.13.3-bin.zip
-          unzip -q gradle-8.13.3-bin.zip
-          ./gradle-8.13.3/bin/gradle wrapper
+          curl --fail --location --retry 3 --output gradle.zip \
+            https://services.gradle.org/distributions/gradle-8.13-bin.zip
+          unzip -q gradle.zip
+          ./gradle-8.13/bin/gradle wrapper
           chmod +x gradlew
 
       - name: Build Debug APK
