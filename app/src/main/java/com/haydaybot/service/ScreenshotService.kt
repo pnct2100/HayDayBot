@@ -68,6 +68,12 @@ class ScreenshotService : Service() {
 
         val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         projection = mpm.getMediaProjection(resultCode, resultData)
+        projection?.registerCallback(object : MediaProjection.Callback() {
+            override fun onStop() {
+                isRunning = false
+                _lastBitmap.value = null
+            }
+        }, null)
 
         imageReader = ImageReader.newInstance(
             screenWidth, screenHeight, PixelFormat.RGBA_8888, 2
