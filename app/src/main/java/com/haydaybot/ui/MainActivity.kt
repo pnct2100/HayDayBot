@@ -26,6 +26,7 @@ import com.haydaybot.utils.BotStats
 import com.haydaybot.utils.TemplateConfigStore
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 class MainActivity : AppCompatActivity() {
 
@@ -154,16 +155,33 @@ class MainActivity : AppCompatActivity() {
         })
         screenshotServiceStarted = true
         startForegroundService(Intent(this, BotForegroundService::class.java))
-        svc.startBot(BotConfig(
-            cropsEnabled = switchCrops.isChecked, animalsEnabled = switchAnimals.isChecked,
-            factoryEnabled = switchFactory.isChecked, ordersEnabled = switchOrders.isChecked,
-            fishingEnabled = switchFishing.isChecked, boatEnabled = switchBoat.isChecked,
-            sanctuaryEnabled = switchSanctuary.isChecked, masteryEnabled = switchMastery.isChecked,
-            farmTogetherEnabled = switchFarmTogether.isChecked, farmPassEnabled = switchFarmPass.isChecked,
-            valleyEventsEnabled = switchValleyEvents.isChecked,
-            featureTemplateSteps = TemplateConfigStore.featureSteps(this)
-        ))
-        refreshStartStopButton(); addLog(getString(R.string.log_bot_started))
+        lifecycleScope.launch {
+            var frameReady = false
+            repeat(50) {
+                frameReady = ScreenshotService.isRunning &&
+                    ScreenshotService.lastBitmap.value != null
+                if (frameReady) return@repeat
+                delay(100)
+            }
+            if (!frameReady) {
+                addLog("⚠ Không nhận được khung hình. Kiểm tra quyền chụp màn hình và mở lại Hay Day.")
+                stopBot()
+                return@launch
+            }
+            if (!BotAccessibilityService.isRunning) {
+                svc.startBot(BotConfig(
+                    cropsEnabled = switchCrops.isChecked, animalsEnabled = switchAnimals.isChecked,
+                    factoryEnabled = switchFactory.isChecked, ordersEnabled = switchOrders.isChecked,
+                    fishingEnabled = switchFishing.isChecked, boatEnabled = switchBoat.isChecked,
+                    sanctuaryEnabled = switchSanctuary.isChecked, masteryEnabled = switchMastery.isChecked,
+                    farmTogetherEnabled = switchFarmTogether.isChecked, farmPassEnabled = switchFarmPass.isChecked,
+                    valleyEventsEnabled = switchValleyEvents.isChecked,
+                    featureTemplateSteps = TemplateConfigStore.featureSteps(this)
+                ))
+                refreshStartStopButton()
+                addLog(getString(R.string.log_bot_started))
+            }
+        }
     }
 
     private fun stopBot() {

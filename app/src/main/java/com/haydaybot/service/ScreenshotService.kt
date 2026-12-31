@@ -15,6 +15,7 @@ import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.IBinder
 import android.os.SystemClock
+import android.util.Log
 import android.util.DisplayMetrics
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
@@ -51,14 +52,26 @@ class ScreenshotService : Service() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
+        isRunning = false
+        _lastBitmap.value = null
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startForeground(NOTIF_ID, buildNotification())
         if (projection != null) return START_STICKY
 
-        val resultCode = intent?.getIntExtra(EXTRA_CODE, -1) ?: return START_NOT_STICKY
-        val resultData = intent.getParcelableExtra<Intent>(EXTRA_DATA) ?: return START_NOT_STICKY
+        val resultCode = intent?.getIntExtra(EXTRA_CODE, -1) ?: -1
+        val resultData = if (android.os.Build.VERSION.SDK_INT >= 33) {
+            intent?.getParcelableExtra(EXTRA_DATA, Intent::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            intent?.getParcelableExtra(EXTRA_DATA)
+        }
+        if (resultCode == -1 || resultData == null) {
+            Log.e("HayDayBot", "Screenshot permission data is missing")
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         val wm    = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         val dm    = DisplayMetrics().also { wm.defaultDisplay.getMetrics(it) }
@@ -72,20 +85,14 @@ class ScreenshotService : Service() {
             override fun onStop() {
                 isRunning = false
                 _lastBitmap.value = null
+                BotAccessibilityService.instance?.stopBot()
+                stopService(Intent(this@ScreenshotService, BotForegroundService::class.java))
             }
         }, null)
 
         imageReader = ImageReader.newInstance(
             screenWidth, screenHeight, PixelFormat.RGBA_8888, 2
         )
-
-        virtualDisplay = projection?.createVirtualDisplay(
-            "HayDayBotCapture",
-            screenWidth, screenHeight, screenDensity,
-            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
-            imageReader?.surface, null, null
-        )
-        isRunning = virtualDisplay != null
 
         imageReader?.setOnImageAvailableListener({ reader ->
             val image = reader.acquireLatestImage() ?: return@setOnImageAvailableListener
@@ -110,6 +117,28 @@ class ScreenshotService : Service() {
                 image.close()
             }
         }, null)
+
+        try {
+            virtualDisplay = projection?.createVirtualDisplay(
+                "HayDayBotCapture",
+                screenWidth, screenHeight, screenDensity,
+                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                imageReader?.surface, null, null
+            )
+            isRunning = virtualDisplay != null
+            if (!isRunning) {
+                Log.e("HayDayBot", "Could not create screenshot virtual display")
+                stopSelf()
+            }
+        } catch (e: SecurityException) {
+            Log.e("HayDayBot", "MediaProjection permission denied", e)
+            isRunning = false
+            stopSelf()
+        } catch (e: RuntimeException) {
+            Log.e("HayDayBot", "Could not start screen capture", e)
+            isRunning = false
+            stopSelf()
+        }
 
         return START_STICKY
     }
