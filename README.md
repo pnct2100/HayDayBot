@@ -9,24 +9,21 @@
 
 Chuỗi mẫu không hiểu ngữ cảnh hoặc tự chọn phần thưởng. Hãy chỉ thêm mẫu cho thao tác bạn muốn cho phép; chuỗi sẽ dừng ngay khi không tìm thấy mẫu ở bước hiện tại. Các màn hình, vật phẩm và bố cục có thể thay đổi theo phiên bản game, kích thước màn hình và tài khoản.
 
-## Cấu hình mẫu cho tính năng mới
+## Cấu hình ảnh mẫu trong ứng dụng
 
-Trong `BotConfig.kt`, thêm tên mẫu theo đúng thứ tự thao tác vào `featureTemplateSteps`. Ví dụ minh họa:
+Mở **Cấu hình ảnh mẫu trong ứng dụng**, chọn nhóm tác vụ, rồi nhập các ảnh PNG/JPG nhỏ đã cắt từ màn hình game. Tên file phải khớp với tên mẫu hiển thị trong ứng dụng (không cần tự sửa `BotConfig.kt`). Ảnh được lưu riêng trong dữ liệu ứng dụng.
 
-```kotlin
-val featureTemplateSteps: Map<String, List<String>> = mapOf(
-    "fishing" to listOf("fish_collect", "mussel_collect"),
-    "boat" to listOf("boat_open", "boat_destination"),
-)
-```
+Với Câu cá, Thuyền, Khu bảo tồn, Thành thạo máy, Farm Together, Farm Pass và Thung lũng/sự kiện, nhập tên ảnh mẫu theo thứ tự thao tác, phân cách bằng dấu phẩy. Ví dụ: `fish_collect, mussel_collect`. Chỉ bật tác vụ sau khi đã nhập ảnh tương ứng và lưu chuỗi.
 
-Mỗi ảnh PNG đặt trong thư mục tương ứng:
+Các tác vụ Cây trồng, Vật nuôi, Nhà máy và Đơn hàng cũng cần ảnh mẫu có đúng tên được liệt kê trong màn hình cấu hình. Ví dụ, Cây trồng dùng `harvest_ready.png`, `plot_empty.png` và ảnh hạt giống tương ứng. Bot thu hoạch bằng cách chạm trực tiếp vào cây chín; không cần ảnh nút xác nhận thu hoạch. Nếu hiệu ứng sự kiện tạm che màn hình sau khi chạm, bot đợi rồi tìm ô tiếp theo.
+
+Có thể đặt mẫu trong `assets/templates/<category>/` thay cho nhập qua ứng dụng. Các file nhập qua ứng dụng nằm trong:
 
 ```text
 /sdcard/Android/data/com.haydaybot/files/templates/<category>/<template>.png
 ```
 
-Ví dụ: `.../templates/fishing/fish_collect.png`. Có thể dùng mẫu trong `assets/templates/` thay cho thư mục trên. Hãy cắt ảnh nhỏ, rõ nét từ chính thiết bị sẽ chạy bot; các mẫu sai có thể khiến ứng dụng bấm nhầm.
+Hãy dùng ảnh từ chính thiết bị sẽ chạy bot, giữ đúng tỷ lệ/kích thước hiển thị và chỉ cắt vùng đặc trưng nhỏ. Mẫu không khớp sẽ khiến bot bỏ qua bước; mẫu trùng với phần khác trên màn hình có thể khiến bot bấm nhầm.
 
 ## Biên dịch
 

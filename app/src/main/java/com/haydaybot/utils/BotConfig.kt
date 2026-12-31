@@ -17,9 +17,7 @@ data class BotConfig(
     val farmPassEnabled: Boolean = false,
     val valleyEventsEnabled: Boolean = false,
 
-    // Optional, user-defined template sequence for newer game activities.
-    // Entries are template names stored under assets/templates/<category>/ or
-    // Android/data/com.haydaybot/files/templates/<category>/.
+    // Optional template sequences are loaded from the in-app configuration.
     val featureTemplateSteps: Map<String, List<String>> = emptyMap(),
     val featureCycleMs: Long = 300_000,
     val featureStepDelayMs: Long = 700,

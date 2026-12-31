@@ -1,14 +1,18 @@
 package com.haydaybot.ui
 
 import android.app.Activity
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.method.ScrollingMovementMethod
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.haydaybot.R
@@ -19,6 +23,7 @@ import com.haydaybot.service.ScreenshotService
 import com.haydaybot.utils.BotConfig
 import com.haydaybot.utils.BotLogger
 import com.haydaybot.utils.BotStats
+import com.haydaybot.utils.TemplateConfigStore
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -50,6 +55,12 @@ class MainActivity : AppCompatActivity() {
             b.btnScreenshot.text = getString(R.string.perm_screenshot_granted)
             addLog(getString(R.string.log_screenshot_granted))
         }
+    }
+
+    private val notificationPermLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        refreshPermissionButtons()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,6 +97,11 @@ class MainActivity : AppCompatActivity() {
         ).forEach { it.isChecked = false }
 
         setupButtons()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !hasNotificationPermission()
+        ) {
+            notificationPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
         observeStats()
         observeLogs()
         b.tvLog.movementMethod = ScrollingMovementMethod()
@@ -105,6 +121,18 @@ class MainActivity : AppCompatActivity() {
         b.btnScreenshot.setOnClickListener {
             val mpm = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             screenshotPermLauncher.launch(mpm.createScreenCaptureIntent())
+        }
+        b.btnNotifications.setOnClickListener {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                !hasNotificationPermission()
+            ) {
+                notificationPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                openNotificationSettings()
+            }
+        }
+        b.btnTemplateConfig.setOnClickListener {
+            startActivity(Intent(this, TemplateConfigActivity::class.java))
         }
         b.btnStartStop.setOnClickListener {
             if (BotAccessibilityService.isRunning) stopBot() else startBot()
@@ -132,7 +160,8 @@ class MainActivity : AppCompatActivity() {
             fishingEnabled = switchFishing.isChecked, boatEnabled = switchBoat.isChecked,
             sanctuaryEnabled = switchSanctuary.isChecked, masteryEnabled = switchMastery.isChecked,
             farmTogetherEnabled = switchFarmTogether.isChecked, farmPassEnabled = switchFarmPass.isChecked,
-            valleyEventsEnabled = switchValleyEvents.isChecked
+            valleyEventsEnabled = switchValleyEvents.isChecked,
+            featureTemplateSteps = TemplateConfigStore.featureSteps(this)
         ))
         refreshStartStopButton(); addLog(getString(R.string.log_bot_started))
     }
@@ -195,6 +224,23 @@ class MainActivity : AppCompatActivity() {
         val s = screenshotData != null
         b.btnScreenshot.backgroundTintList = getColorStateList(if (s) android.R.color.holo_green_dark else android.R.color.holo_orange_dark)
         b.btnScreenshot.setText(if (s) R.string.perm_screenshot_granted else R.string.perm_screenshot)
+        val n = hasNotificationPermission()
+        b.btnNotifications.backgroundTintList = getColorStateList(if (n) android.R.color.holo_green_dark else android.R.color.holo_orange_dark)
+        b.btnNotifications.setText(if (n) R.string.perm_notifications_granted else R.string.perm_notifications)
+    }
+
+    private fun hasNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+
+    private fun openNotificationSettings() {
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            putExtra("app_package", packageName)
+            putExtra("app_uid", applicationInfo.uid)
+        }
+        startActivity(intent)
     }
 
     private fun refreshStartStopButton() {
