@@ -17,6 +17,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import com.haydaybot.R
 import com.haydaybot.service.BotAccessibilityService
 import com.haydaybot.utils.TemplateConfigStore
 import java.io.File
