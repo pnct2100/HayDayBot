@@ -176,7 +176,7 @@ class MainActivity : AppCompatActivity() {
                     sanctuaryEnabled = switchSanctuary.isChecked, masteryEnabled = switchMastery.isChecked,
                     farmTogetherEnabled = switchFarmTogether.isChecked, farmPassEnabled = switchFarmPass.isChecked,
                     valleyEventsEnabled = switchValleyEvents.isChecked,
-                    featureTemplateSteps = TemplateConfigStore.featureSteps(this)
+                    featureTemplateSteps = TemplateConfigStore.featureSteps(this@MainActivity)
                 ))
                 refreshStartStopButton()
                 addLog(getString(R.string.log_bot_started))
